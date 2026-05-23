@@ -1,0 +1,96 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: sakura-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: sakura_user
+      POSTGRES_PASSWORD: sakura_password
+      POSTGRES_DB: sakura_planning
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sakura-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sakura_user -d sakura_planning"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # NestJS Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sakura-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Server
+      PORT: 8080
+      NODE_ENV: development
+
+      # Database
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: sakura_user
+      DATABASE_PASSWORD: sakura_password
+      DATABASE_NAME: sakura_planning
+
+      # JWT
+      JWT_SECRET: sakura-planning-jwt-secret-key-development-only-change-in-production
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: sakura-planning-refresh-secret-key-development-only-change-in-production
+      JWT_REFRESH_EXPIRES_IN: 7d
+
+      # CORS & Security
+      CORS_ORIGIN: http://localhost:3000
+      SECURE_COOKIE: "false"
+
+    volumes:
+      - ./backend/src:/app/src
+      - backend_node_modules:/app/node_modules
+      - ./backend/tsconfig.json:/app/tsconfig.json
+      - ./backend/nest-cli.json:/app/nest-cli.json
+    networks:
+      - sakura-network
+    command: npm run dev
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sakura-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:8080
+      NODE_ENV: development
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    networks:
+      - sakura-network
+    command: npm run dev
+
+networks:
+  sakura-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  backend_node_modules:
+    driver: local

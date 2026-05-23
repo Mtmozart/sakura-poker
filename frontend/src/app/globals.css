@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary:    #FFD1DC; /* soft pink */
+  --color-secondary:  #E6E6FA; /* lavender */
+  --color-tertiary:   #FFFDD0; /* cream yellow */
+  --color-neutral:    #FFF5F7; /* near white */
+
+  --color-primary-dark:   #6B3A4A; /* deep mauve */
+  --color-primary-mid:    #C49AAA; /* mid pink */
+  --color-primary-light:  #FAF0F2; /* very light pink */
+
+  --color-text-primary:   #2D1F23;
+  --color-text-secondary: #7A5C65;
+  --color-text-disabled:  #C4A8AE;
+
+  --color-success: #4CAF50;
+  --color-error:   #E53935;
+  --color-warning: #FB8C00;
+}
+
+body {
+  background-color: var(--color-neutral);
+  color: var(--color-text-primary);
+  font-family: var(--font-inter);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sora);
+}
+
+@layer components {
+  .card-style {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--color-primary-mid);
+    padding: 24px;
+  }
+
+  .input-style {
+    border: 1px solid var(--color-primary-mid);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: var(--font-inter);
+    background: white;
+    color: var(--color-text-primary);
+    outline: none;
+    transition: outline 0.2s ease;
+  }
+
+  .input-style:focus {
+    outline: 2px solid var(--color-primary-dark);
+  }
+}
